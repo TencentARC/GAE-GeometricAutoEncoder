@@ -45,15 +45,28 @@
   <b>Camera-controlled video and 3D geometry, decoded from one shared latent.</b>
 </p>
 
-<video src="https://github.com/user-attachments/assets/faff7b19-5535-4ca4-8d23-14afae22a3a3" controls muted width="100%"></video>
+<p align="center">
+  <a href="https://jiah-cloud.github.io/GAE.github.io/#overview-video">
+    <img src="assets/teaser-preview.webp" width="100%" alt="Animated GAE preview showing synchronized video and 3D reconstruction. Click to watch the full teaser.">
+  </a>
+</p>
 
 <p align="center">
-  <a href="https://jiah-cloud.github.io/GAE.github.io/#overview-video">▶ Watch on the project page</a>
+  <a href="https://jiah-cloud.github.io/GAE.github.io/#overview-video"><b>▶ Watch the full teaser</b></a>
+  &ensp;·&ensp;
+  <a href="https://jiah-cloud.github.io/GAE.github.io/assets/overview/GAE-teaser.webm">WebM</a>
   &ensp;·&ensp;
   <a href="https://jiah-cloud.github.io/GAE.github.io/assets/overview/GAE-teaser-final-1080p.mp4">1080p MP4</a>
   &ensp;·&ensp;
   <a href="https://www.youtube.com/watch?v=DpPD85IK-Ko">YouTube</a>
 </p>
+
+<details>
+<summary>Play directly on GitHub (requires H.264)</summary>
+
+<video src="https://github.com/user-attachments/assets/faff7b19-5535-4ca4-8d23-14afae22a3a3" controls muted width="100%"></video>
+
+</details>
 
 GAE puts the 3D inductive bias into the *generated state itself*. Instead of
 encoding a frame as an image and adding geometry from outside the latent, it
