@@ -45,7 +45,7 @@
   <b>Camera-controlled video and 3D geometry, decoded from one shared latent.</b>
 </p>
 
-[![GAE generates RGB views, depth maps, and 3D point clouds. Watch the teaser.](assets/gae_teaser.png)](https://jiah-cloud.github.io/GAE.github.io/#overview-video)
+<video src="https://github.com/user-attachments/assets/faff7b19-5535-4ca4-8d23-14afae22a3a3" controls muted width="100%"></video>
 
 <p align="center">
   <a href="https://jiah-cloud.github.io/GAE.github.io/#overview-video">▶ Watch on the project page</a>
@@ -54,13 +54,6 @@
   &ensp;·&ensp;
   <a href="https://www.youtube.com/watch?v=DpPD85IK-Ko">YouTube</a>
 </p>
-
-<details>
-<summary>Play the teaser on GitHub</summary>
-
-<video src="https://github.com/user-attachments/assets/faff7b19-5535-4ca4-8d23-14afae22a3a3" controls muted width="100%"></video>
-
-</details>
 
 GAE puts the 3D inductive bias into the *generated state itself*. Instead of
 encoding a frame as an image and adding geometry from outside the latent, it
