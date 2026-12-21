@@ -181,17 +181,24 @@ bash scripts/demo/run_demo.sh --smoke          # 17 views, 25 steps
 bash scripts/demo/run_demo.sh --task i2v
 ```
 
-To run the GAE-128 image-to-video demo, select the 128-channel checkpoint pair and repository:
+Use `--size 64` or `--size 128` to select the corresponding model repository and
+configuration automatically:
 
 ```bash
-GAE_HF_REPO=TencentARC/GAE-D128-1B bash scripts/demo/run_demo.sh --size 128 --task i2v --output results/demo_128
+bash scripts/demo/run_demo.sh --size 64 --task i2v
+bash scripts/demo/run_demo.sh --size 128 --task i2v --output results/demo_128
 ```
 
-To download the 128-channel checkpoints directly:
+To download either checkpoint pair directly:
 
 ```bash
-python scripts/demo/download_checkpoints.py --repo TencentARC/GAE-D128-1B --size 128 --out-dir ckpts
+python scripts/demo/download_checkpoints.py --size 64 --out-dir ckpts
+python scripts/demo/download_checkpoints.py --size 128 --out-dir ckpts
 ```
+
+The direct Python demo scripts also infer the latent size and matching configs
+from either official `--hf-repo` value. For a custom model repository, pass
+`--size 64` or `--size 128` explicitly.
 
 Results go to `results/demo/i2v/<scene>/` and `results/demo/t2i/` by default.
 `bash scripts/demo/run_demo.sh --help` lists flags. Extra arguments after `--` are
@@ -205,6 +212,13 @@ python scripts/demo/generate.py \
   --prompt-file examples/scenes/forest_lake_trail.txt \
   --hf-repo TencentARC/GAE-D64-1B \
   --output results/forest --total-views 81
+
+# GAE-128
+python scripts/demo/generate.py \
+  --image examples/scenes/forest_lake_trail.jpg \
+  --prompt-file examples/scenes/forest_lake_trail.txt \
+  --hf-repo TencentARC/GAE-D128-1B \
+  --output results/forest_128 --total-views 81
 ```
 
 Weights are fetched from Hugging Face on first run (cached under `ckpts/`).
@@ -301,6 +315,12 @@ python scripts/demo/generate_t2i.py \
   --hf-repo TencentARC/GAE-D64-1B \
   --prompts-file examples/t2i_prompts.txt \
   --output results/t2i
+
+# GAE-128
+python scripts/demo/generate_t2i.py \
+  --hf-repo TencentARC/GAE-D128-1B \
+  --prompts-file examples/t2i_prompts.txt \
+  --output results/t2i_128
 ```
 
 This drives the same sampler as the video generation above with a single view
@@ -320,6 +340,7 @@ and rays. Run the complete named scene gallery:
 
 ```bash
 bash scripts/demo/run_demo.sh --task recon
+bash scripts/demo/run_demo.sh --size 128 --task recon --output results/demo_128
 ```
 
 Or reconstruct one scene directly:
@@ -330,6 +351,13 @@ python scripts/demo/reconstruct_vae.py \
   --hf-repo TencentARC/GAE-D64-1B \
   --cache-dir ckpts \
   --output results/vae_recon
+
+# GAE-128
+python scripts/demo/reconstruct_vae.py \
+  --video examples/recon_videos/autumn_waterfall.mp4 \
+  --hf-repo TencentARC/GAE-D128-1B \
+  --cache-dir ckpts \
+  --output results/vae_recon_128
 ```
 
 Outputs are written as `results/vae_recon/<scene>/{rgb_recon.mp4,depth_recon.mp4,recon_pointcloud.ply}`,
@@ -390,7 +418,7 @@ from gae import GAE
 
 gae_model = GAE.from_pretrained("TencentARC/GAE-D64-1B")
 # For the 128-channel variant:
-# gae_model = GAE.from_pretrained("TencentARC/GAE-D128-1B", size=128)
+# gae_model = GAE.from_pretrained("TencentARC/GAE-D128-1B")
 # or: GAE.from_configs(codec_cfg=..., codec_ckpt=..., flow_cfg=..., flow_ckpt=...)
 
 images = load_your_images()          # [B, V, 3, H, W] in [0, 1]

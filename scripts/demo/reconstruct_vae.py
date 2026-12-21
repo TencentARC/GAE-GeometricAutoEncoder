@@ -173,7 +173,9 @@ def main() -> None:
     parser.add_argument("--image", type=Path, default=None)
     parser.add_argument("--video", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=Path("results/vae_recon"))
-    parser.add_argument("--hf-repo", default="TencentARC/GAE-D64-1B")
+    parser.add_argument("--hf-repo", default=None)
+    parser.add_argument("--size", type=int, choices=(64, 128), default=None,
+                        help="GAE latent size (inferred from the official Hub repo, otherwise 64).")
     parser.add_argument("--cache-dir", type=Path, default=Path("ckpts"))
     parser.add_argument("--resolution", type=int, nargs=2, default=(378, 672), metavar=("H", "W"))
     parser.add_argument("--pc-stride", type=int, default=4,
@@ -190,7 +192,7 @@ def main() -> None:
               [args.video] if args.video is not None else
               sorted(Path("examples/scenes").glob("*.jpg")))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = GAE.from_pretrained(args.hf_repo, cache_dir=args.cache_dir, device=device)
+    model = GAE.from_pretrained(args.hf_repo, size=args.size, cache_dir=args.cache_dir, device=device)
     model.eval()
     h, w = args.resolution
     for input_path in inputs:

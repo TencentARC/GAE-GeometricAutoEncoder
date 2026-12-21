@@ -205,7 +205,7 @@ class GAE(nn.Module):
         cls,
         repo_id: Optional[str] = None,
         *,
-        size: int = 64,
+        size: Optional[int] = None,
         cache_dir: Optional[Union[str, Path]] = None,
         device: torch.device = torch.device("cuda" if torch.cuda.is_available() else "cpu"),
     ) -> "GAE":
@@ -214,11 +214,11 @@ class GAE(nn.Module):
         Downloads codec / flow / latent-stats / DA3 stats into ``cache_dir``
         (default ``ckpts/``) and loads them with the in-repo yaml configs.
         """
-        from .hub import DEFAULT_REPO, download_weights, extract_da3_stats
+        from .hub import download_weights, extract_da3_stats, resolve_model_size
 
-        repo = repo_id or DEFAULT_REPO
+        size = int(resolve_model_size(repo_id, size))
         out = Path(cache_dir) if cache_dir is not None else _REPO_ROOT / "ckpts"
-        paths = download_weights(repo, size=str(size), out_dir=out)
+        paths = download_weights(repo_id, size=size, out_dir=out)
         tar = paths.get("da3_stats_giant_5ds.tar")
         if tar is not None:
             extract_da3_stats(tar, _REPO_ROOT / "model_stats" / "da3_giant_5ds")

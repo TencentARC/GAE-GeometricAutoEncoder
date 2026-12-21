@@ -46,13 +46,15 @@ def parse_args() -> tuple[argparse.Namespace, list[str]]:
     )
     parser.add_argument(
         "--hf-repo", default=None,
-        help="Hugging Face repo id (default env GAE_HF_REPO or TencentARC/GAE-D64-1B). "
+        help="Hugging Face repo id (default env GAE_HF_REPO or the official repo for --size). "
              "Downloads codec + flow into --ckpt-dir when local files are missing.")
+    parser.add_argument("--size", choices=("64", "128"), default=None,
+                        help="GAE latent size (inferred from the official Hub repo, otherwise 64).")
     parser.add_argument("--ckpt-dir", type=Path, default=ROOT / "ckpts")
     parser.add_argument("--flow-ckpt", type=Path, default=None)
     parser.add_argument("--codec-ckpt", type=Path, default=None)
-    parser.add_argument("--config", type=Path, default=ROOT / "configs/flow_gae64.yaml")
-    parser.add_argument("--codec-config", type=Path, default=ROOT / "configs/gae_64.yaml")
+    parser.add_argument("--config", type=Path, default=None)
+    parser.add_argument("--codec-config", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--num-views", type=int, default=81,
                         help="views per denoising chunk; 81 matches the shipped "
@@ -122,17 +124,19 @@ def parse_args() -> tuple[argparse.Namespace, list[str]]:
             args.prompt = args.prompt_file.read_text().strip()
         if not args.prompt:
             raise SystemExit("Provide a prompt via --prompt or --prompt-file.")
+    from gae.hub import download_weights, extract_da3_stats, resolve_model_size
+    args.size = resolve_model_size(args.hf_repo, args.size)
+    args.config = args.config or ROOT / f"configs/flow_gae{args.size}.yaml"
+    args.codec_config = args.codec_config or ROOT / f"configs/gae_{args.size}.yaml"
     if args.hf_repo or args.flow_ckpt is None or args.codec_ckpt is None:
-        from gae.hub import DEFAULT_REPO, download_weights, extract_da3_stats
-        repo = args.hf_repo or os.environ.get("GAE_HF_REPO") or DEFAULT_REPO
-        paths = download_weights(repo, size="64", out_dir=args.ckpt_dir)
+        paths = download_weights(args.hf_repo, size=args.size, out_dir=args.ckpt_dir)
         tar = paths.get("da3_stats_giant_5ds.tar")
         if tar is not None:
             extract_da3_stats(tar, ROOT / "model_stats" / "da3_giant_5ds")
         if args.codec_ckpt is None:
-            args.codec_ckpt = paths["gae_64.pt"]
+            args.codec_ckpt = paths[f"gae_{args.size}.pt"]
         if args.flow_ckpt is None:
-            args.flow_ckpt = paths["flow_gae64.pt"]
+            args.flow_ckpt = paths[f"flow_gae{args.size}.pt"]
     return args, extra
 
 

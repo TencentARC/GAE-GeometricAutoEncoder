@@ -78,13 +78,15 @@ def parse_args():
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    p.add_argument("--config", type=str, default=str(_ROOT / "configs/flow_gae64.yaml"),
+    p.add_argument("--config", type=str, default=None,
                    help="Flow config with stage_2 / codec / text_encoder blocks.")
     p.add_argument(
         "--hf-repo", default=None,
-        help="Hugging Face repo id (default env GAE_HF_REPO or TencentARC/GAE-D64-1B). "
+        help="Hugging Face repo id (default env GAE_HF_REPO or the official repo for --size). "
              "Downloads codec + flow into --ckpt-dir when local files are missing.",
     )
+    p.add_argument("--size", choices=("64", "128"), default=None,
+                   help="GAE latent size (inferred from the official Hub repo, otherwise 64).")
     p.add_argument("--ckpt-dir", type=str, default=str(_ROOT / "ckpts"))
     p.add_argument("--flow-ckpt", type=str, default=None,
                    help="Stage 2 flow checkpoint. Default: download from --hf-repo.")
@@ -130,18 +132,19 @@ def parse_args():
 
 
 def _resolve_hub_weights(args) -> None:
+    from gae.hub import download_weights, extract_da3_stats, resolve_model_size
+    args.size = resolve_model_size(args.hf_repo, args.size)
+    args.config = args.config or str(_ROOT / f"configs/flow_gae{args.size}.yaml")
     if args.flow_ckpt and args.codec_ckpt and not args.hf_repo:
         return
-    from gae.hub import DEFAULT_REPO, download_weights, extract_da3_stats
-    repo = args.hf_repo or os.environ.get("GAE_HF_REPO") or DEFAULT_REPO
-    paths = download_weights(repo, size="64", out_dir=args.ckpt_dir)
+    paths = download_weights(args.hf_repo, size=args.size, out_dir=args.ckpt_dir)
     tar = paths.get("da3_stats_giant_5ds.tar")
     if tar is not None:
         extract_da3_stats(tar, _ROOT / "model_stats" / "da3_giant_5ds")
     if not args.codec_ckpt:
-        args.codec_ckpt = str(paths["gae_64.pt"])
+        args.codec_ckpt = str(paths[f"gae_{args.size}.pt"])
     if not args.flow_ckpt:
-        args.flow_ckpt = str(paths["flow_gae64.pt"])
+        args.flow_ckpt = str(paths[f"flow_gae{args.size}.pt"])
 
 
 def _validate_args(args) -> None:
@@ -416,6 +419,10 @@ def main():
     stats_path = str(cfg.get("latent_stats", "")).strip()
     if stats_path and not os.path.isabs(stats_path):
         stats_path = str(_ROOT / stats_path)
+    if stats_path and not os.path.isfile(stats_path):
+        candidate = Path(args.ckpt_dir) / Path(stats_path).name
+        if candidate.is_file():
+            stats_path = str(candidate)
     if stats_path and os.path.isfile(stats_path):
         stats = _fast_load(stats_path, map_location="cpu")
         latent_mean = stats["mean"].float().to(device).reshape(1, -1, 1, 1)

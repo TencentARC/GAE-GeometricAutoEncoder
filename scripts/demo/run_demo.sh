@@ -19,7 +19,7 @@
 #   --no-progressive-ply   skip cumulative point-cloud video after I2V
 #   -h, --help
 #
-# Env: GAE_HF_REPO (default TencentARC/GAE-D64-1B), HF_TOKEN, PYTHON, GAE_VENV.
+# Env: GAE_HF_REPO (default TencentARC/GAE-D${SIZE}-1B), HF_TOKEN, PYTHON, GAE_VENV.
 set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -64,7 +64,7 @@ done
 [[ "$TASK" == "i2v" || "$TASK" == "t2i" || "$TASK" == "recon" || "$TASK" == "all" ]] \
   || die "--task must be i2v, t2i, recon, or all"
 
-HF_REPO="${GAE_HF_REPO:-TencentARC/GAE-D64-1B}"
+HF_REPO="${GAE_HF_REPO:-TencentARC/GAE-D${SIZE}-1B}"
 
 pick_python() {
   if [[ -n "${PYTHON:-}" ]]; then
@@ -180,6 +180,7 @@ run_i2v() {
     [[ "$PROGRESSIVE_PLY" == "1" ]] && generate_extra+=(--dump-geometry)
     run python scripts/demo/generate.py \
       --image "$img" --prompt-file "$prompt" \
+      --size "$SIZE" --ckpt-dir "$CKPT_DIR" \
       --flow-ckpt "$FLOW_CKPT" --codec-ckpt "$CODEC_CKPT" \
       --config "$FLOW_CFG" --codec-config "$CODEC_CFG" \
       --output "$OUT/i2v/${name}" \
@@ -215,6 +216,7 @@ run_t2i() {
   [[ -f "$prompts" ]] || die "missing $prompts"
   echo "[run_demo] T2I: $prompts, GAE-${SIZE}"
   run python scripts/demo/generate_t2i.py \
+    --size "$SIZE" --ckpt-dir "$CKPT_DIR" \
     --config "$FLOW_CFG" --flow-ckpt "$FLOW_CKPT" --codec-ckpt "$CODEC_CKPT" \
     --prompts-file "$prompts" --num-images "$T2I_NUM_IMAGES" \
     --output "$OUT/t2i" --save-pointcloud \
@@ -231,7 +233,7 @@ run_recon() {
     name="$(basename "$video" .mp4)"
     echo "[run_demo] --- $name ---"
     run python scripts/demo/reconstruct_vae.py \
-      --video "$video" --hf-repo "$HF_REPO" \
+      --video "$video" --hf-repo "$HF_REPO" --size "$SIZE" \
       --cache-dir "$CKPT_DIR" --output "$OUT/recon"
   done
 }

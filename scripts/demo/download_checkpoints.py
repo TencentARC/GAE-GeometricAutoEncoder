@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Download GAE checkpoints from the Hugging Face Hub.
 
-Default repo is ``TencentARC/GAE-D64-1B``. ``scripts/demo/run_demo.sh`` calls this
-when ``ckpts/`` is empty.
+The official repository is selected by model size. ``scripts/demo/run_demo.sh``
+calls this when ``ckpts/`` is empty.
 
 Examples
 --------
@@ -23,7 +23,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from gae.hub import DEFAULT_REPO, MANIFEST, download_weights, files_for  # noqa: E402
+from gae.hub import MODEL_REPOS, MANIFEST, download_weights, files_for, resolve_model_size  # noqa: E402
 
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
@@ -33,14 +33,14 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     )
     ap.add_argument(
         "--repo",
-        default=os.environ.get("GAE_HF_REPO", DEFAULT_REPO),
-        help=f"Hugging Face repo id (default: $GAE_HF_REPO or {DEFAULT_REPO}).",
+        default=None,
+        help="Hugging Face repo id (default: $GAE_HF_REPO or the official repo for --size).",
     )
     ap.add_argument(
         "--size",
         choices=("64", "128", "all"),
-        default="64",
-        help="Which GAE size to fetch (default: 64).",
+        default=None,
+        help="Which GAE size to fetch (default: inferred from --repo, otherwise 64).",
     )
     ap.add_argument(
         "--subset",
@@ -63,15 +63,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"{name:28s} {subset:8s} {size:6s} {desc}")
         return 0
 
-    names = files_for(args.size, args.subset)
-    print(f"repo   : {args.repo}")
-    print(f"size   : {args.size}")
-    print(f"subset : {args.subset} ({len(names)} file(s))")
-    print(f"dest   : {Path(args.out_dir).resolve()}\n")
-
     try:
+        size = resolve_model_size(args.repo, args.size)
+        names = files_for(size, args.subset)
+        repo = args.repo or os.environ.get("GAE_HF_REPO")
+        print(f"repo   : {repo or MODEL_REPOS.get(size, ', '.join(MODEL_REPOS.values()))}")
+        print(f"size   : {size}")
+        print(f"subset : {args.subset} ({len(names)} file(s))")
+        print(f"dest   : {Path(args.out_dir).resolve()}\n")
         paths = download_weights(
-            args.repo, size=args.size, subset=args.subset, out_dir=args.out_dir
+            args.repo, size=size, subset=args.subset, out_dir=args.out_dir
         )
     except Exception as exc:  # noqa: BLE001
         print(f"error: {type(exc).__name__}: {exc}", file=sys.stderr)
