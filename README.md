@@ -3,7 +3,8 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2609.24981"><img src="https://img.shields.io/badge/arXiv-2609.24981-b31b1b.svg" alt="arXiv Paper"></a> &nbsp;
   <a href="https://jiah-cloud.github.io/GAE.github.io/"><img src="https://img.shields.io/badge/Project-Page-Green" alt="Project Page"></a> &nbsp;
-  <a href="https://huggingface.co/TencentARC/GAE-D64-1B"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Weights-blue" alt="Hugging Face Weights"></a> &nbsp;
+  <a href="https://huggingface.co/TencentARC/GAE-D64-1B"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-GAE--D64--1B-blue" alt="GAE-D64-1B Weights"></a> &nbsp;
+  <a href="https://huggingface.co/TencentARC/GAE-D128-1B"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-GAE--D128--1B-blue" alt="GAE-D128-1B Weights"></a> &nbsp;
   <a href="https://www.youtube.com/watch?v=DpPD85IK-Ko"><img src="https://img.shields.io/badge/YouTube-Video-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube Video"></a>
 </p>
 
@@ -37,6 +38,7 @@
 
 ## 📰 News
 
+- 📦 GAE-128 weights are now available on [Hugging Face](https://huggingface.co/TencentARC/GAE-D128-1B), including the codec, flow model, and normalization statistics.
 - 🎉 GAE has been accepted at **ICLR 2027**!
 
 ## Teaser
@@ -159,7 +161,15 @@ consistent 3D point cloud**, or a **prompt into a single image** — the same
 validated Euler + CFG sampler in both cases. This is the fastest way to see GAE
 work; the training and evaluation workflows follow in the next section.
 
-Weights live at [`TencentARC/GAE-D64-1B`](https://huggingface.co/TencentARC/GAE-D64-1B).
+Both released model variants are available on Hugging Face:
+
+| Model | Latent channels | Codec checkpoint | Flow checkpoint |
+| --- | ---: | --- | --- |
+| [GAE-D64-1B](https://huggingface.co/TencentARC/GAE-D64-1B) | 64 | `gae_64.pt` | `flow_gae64.pt` |
+| [GAE-D128-1B](https://huggingface.co/TencentARC/GAE-D128-1B) | 128 | `gae_128.pt` | `flow_gae128.pt` |
+
+Each model repository includes PyTorch and safetensors weights, the corresponding latent statistics, and shared DA3 feature statistics.
+
 `bash scripts/demo/run_demo.sh` creates a venv if needed (on the local disk
 when the checkout cannot host the `lib64` symlink), installs the package,
 downloads those weights when `ckpts/` is empty, then runs the bundled examples
@@ -171,7 +181,19 @@ bash scripts/demo/run_demo.sh --smoke          # 17 views, 25 steps
 bash scripts/demo/run_demo.sh --task i2v
 ```
 
-Results go to `results/demo/i2v/<scene>/` and `results/demo/t2i/`.
+To run the GAE-128 image-to-video demo, select the 128-channel checkpoint pair and repository:
+
+```bash
+GAE_HF_REPO=TencentARC/GAE-D128-1B bash scripts/demo/run_demo.sh --size 128 --task i2v --output results/demo_128
+```
+
+To download the 128-channel checkpoints directly:
+
+```bash
+python scripts/demo/download_checkpoints.py --repo TencentARC/GAE-D128-1B --size 128 --out-dir ckpts
+```
+
+Results go to `results/demo/i2v/<scene>/` and `results/demo/t2i/` by default.
 `bash scripts/demo/run_demo.sh --help` lists flags. Extra arguments after `--` are
 forwarded to `scripts/demo/generate.py`.
 
@@ -367,6 +389,8 @@ the command line.
 from gae import GAE
 
 gae_model = GAE.from_pretrained("TencentARC/GAE-D64-1B")
+# For the 128-channel variant:
+# gae_model = GAE.from_pretrained("TencentARC/GAE-D128-1B", size=128)
 # or: GAE.from_configs(codec_cfg=..., codec_ckpt=..., flow_cfg=..., flow_ckpt=...)
 
 images = load_your_images()          # [B, V, 3, H, W] in [0, 1]
